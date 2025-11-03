@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.2 # Using a specific stable version
+    container_name: elasticsearch-phchatbot
+    ports:
+      - "9200:9200" # Expose HTTP port
+      - "9300:9300" # Expose TCP port for inter-node communication (not strictly needed for single node)
+    environment:
+      - discovery.type=single-node # For single-node setup (local development)
+      - xpack.security.enabled=false # Disable security for local dev for simplicity. Re-enable for production!
+      - ELASTIC_PASSWORD=changeme # Set a password, though security is disabled here
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m # Allocate memory for Elasticsearch (adjust if you have more/less RAM)
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data # Persist data even if container restarts
+    networks:
+      - phchatbot_network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cat/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  elasticsearch_data: # Define the named volume for data persistence
+
+networks:
+  phchatbot_network:
+    driver: bridge
